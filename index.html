@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>100% P&T Veteran Relocation Hub - Interactive City Guide</title>
+    <style>
+        :root {
+            --color-bg-primary: #0f172a;
+            --color-bg-secondary: #1e293b;
+            --color-bg-tertiary: #334155;
+            --color-accent: #38bdf8;
+            --color-accent-hover: #0ea5e9;
+            --color-success: #10b981;
+            --color-warning: #f59e0b;
+            --color-text: #f1f5f9;
+            --color-text-muted: #94a3b8;
+            --color-border: #475569;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--color-bg-primary);
+            color: var(--color-text);
+            line-height: 1.6;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            padding: 2rem;
+            border-bottom: 2px solid var(--color-accent);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            color: var(--color-accent);
+        }
+
+        .header p {
+            color: var(--color-text-muted);
+            font-size: 1rem;
+        }
+
+        .stats-bar {
+            background: var(--color-bg-secondary);
+            padding: 1.5rem 2rem;
+            display: flex;
+            gap: 2rem;
+            flex-wrap: wrap;
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .stat-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--color-accent);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+
+        .stat-content h3 {
+            font-size: 1.5rem;
+            color: var(--color-accent);
+        }
+
+        .stat-content p {
+            font-size: 0.875rem;
+            color: var(--color-text-muted);
+        }
+
+        .container {
+            display: flex;
+            height: calc(100vh - 200px);
+        }
+
+        .sidebar {
+            width: 320px;
+            background: var(--color-bg-secondary);
+            border-right: 1px solid var(--color-border);
+            overflow-y: auto;
+            padding: 1.5rem;
+        }
+
+        .filter-section {
+            margin-bottom: 2rem;
+        }
+
+        .filter-section h3 {
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            color: var(--color-accent);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .filter-group {
+            margin-bottom: 1rem;
+        }
+
+        .filter-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+            color: var(--color-text-muted);
+        }
+
+        select, input {
+            width: 100%;
+            padding: 0.75rem;
+            background: var(--color-bg-tertiary);
+            border: 1px solid var(--color-border);
+            border-radius: 6px;
+            color: var(--color-text);
+            font-size: 0.875rem;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: var(--color-accent);
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+        }
+
+        .checkbox-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .checkbox-item label {
+            cursor: pointer;
+            margin: 0;
+        }
+
+        .reset-btn {
+            width: 100%;
+            padding: 0.75rem;
+            background: var(--color-accent);
+            color: var(--color-bg-primary);
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+
+        .reset-btn:hover {
+            background: var(--color-accent-hover);
+        }
+
+        .main-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 2rem;
+        }
+
+        .search-bar {
+            margin-bottom: 2rem;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 1rem;
+            font-size: 1rem;
+            border-radius: 8px;
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .results-count {
+            color: var(--color-text-muted);
+        }
+
+        .sort-select {
+            width: 200px;
+        }
+
+        .city-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .city-card {
+            background: var(--color-bg-secondary);
+            border: 1px solid var(--color-border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .city-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 16px rgba(56, 189, 248, 0.2);
+            border-color: var(--color-accent);
+        }
+
+        .city-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1rem;
+        }
+
+        .city-title h3 {
+            font-size: 1.25rem;
+            margin-bottom: 0.25rem;
+            color: var(--color-accent);
+        }
+
+        .city-state {
+            color: var(--color-text-muted);
+            font-size: 0.875rem;
+        }
+
+        .rating-badge {
+            background: var(--color-success);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .rating-badge.excellent { background: #10b981; }
+        .rating-badge.very-good { background: #3b82f6; }
+        .rating-badge.good { background: #8b5cf6; }
+        .rating-badge.fair { background: #f59e0b; }
+
+        .city-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .meta-tag {
+            background: var(--color-bg-tertiary);
+            padding: 0.35rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            color: var(--color-text-muted);
+        }
+
+        .city-highlights {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--color-border);
+        }
+
+        .highlight-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .highlight-icon {
+            color: var(--color-accent);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .modal-content {
+            background: var(--color-bg-secondary);
+            border-radius: 12px;
+            max-width: 900px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            padding: 2rem;
+            border-radius: 12px 12px 0 0;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: var(--color-bg-tertiary);
+            border: none;
+            color: var(--color-text);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.5rem;
+            line-height: 1;
+            transition: background 0.2s;
+        }
+
+        .close-btn:hover {
+            background: var(--color-accent);
+        }
+
+        .modal-body {
+            padding: 2rem;
+        }
+
+        .detail-section {
+            margin-bottom: 2rem;
+        }
+
+        .detail-section h3 {
+            color: var(--color-accent);
+            font-size: 1.25rem;
+            margin-bottom: 1rem;
+            border-bottom: 2px solid var(--color-border);
+            padding-bottom: 0.5rem;
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+        }
+
+        .detail-item {
+            background: var(--color-bg-tertiary);
+            padding: 1rem;
+            border-radius: 8px;
+        }
+
+        .detail-item h4 {
+            color: var(--color-accent);
+            font-size: 0.875rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .detail-item p {
+            font-size: 0.875rem;
+            color: var(--color-text-muted);
+        }
+
+        .pros-cons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .pros, .cons {
+            background: var(--color-bg-tertiary);
+            padding: 1.5rem;
+            border-radius: 8px;
+        }
+
+        .pros h4 {
+            color: var(--color-success);
+            margin-bottom: 1rem;
+        }
+
+        .cons h4 {
+            color: var(--color-warning);
+            margin-bottom: 1rem;
+        }
+
+        .pros ul, .cons ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .pros li, .cons li {
+            padding: 0.5rem 0;
+            padding-left: 1.5rem;
+            position: relative;
+        }
+
+        .pros li::before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: var(--color-success);
+            font-weight: bold;
+        }
+
+        .cons li::before {
+            content: "✗";
+            position: absolute;
+            left: 0;
+            color: var(--color-warning);
+            font-weight: bold;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--color-text-muted);
+        }
+
+        .no-results h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+                height: auto;
+            }
+
+            .sidebar {
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid var(--color-border);
+            }
+
+            .city-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .pros-cons {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-bar {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🎖️ 100% P&T Veteran Relocation Hub</h1>
+        <p>Comprehensive city analysis across 22 zero-property-tax states • Within 1 hour of active military installations</p>
+    </div>
+
+    <div class="stats-bar">
+        <div class="stat-item">
+            <div class="stat-icon">🏛️</div>
+            <div class="stat-content">
+                <h3>22</h3>
+                <p>States Analyzed</p>
+            </div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-icon">🏙️</div>
+            <div class="stat-content">
+                <h3 id="cityCount">20</h3>
+                <p>Cities Profiled</p>
+            </div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-icon">🏥</div>
+            <div class="stat-content">
+                <h3>100%</h3>
+                <p>VA Healthcare Coverage</p>
+            </div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-icon">💰</div>
+            <div class="stat-content">
+                <h3>$0</h3>
+                <p>Property Tax (Eligible)</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <aside class="sidebar">
+            <div class="filter-section">
+                <h3>🔍 Search & Filter</h3>
+                
+                <div class="filter-group">
+                    <label>State</label>
+                    <select id="stateFilter">
+                        <option value="">All States</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label>Cost of Living</label>
+                    <select id="costFilter">
+                        <option value="">Any</option>
+                        <option value="low">Significantly Below Average</option>
+                        <option value="moderate">Below to Average</option>
+                        <option value="high">Above Average</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label>Climate Type</label>
+                    <select id="climateFilter">
+                        <option value="">Any</option>
+                        <option value="hot-humid">Hot & Humid</option>
+                        <option value="hot-dry">Hot & Dry</option>
+                        <option value="mild">Mild Year-Round</option>
+                        <option value="four-seasons">Four Distinct Seasons</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label>City Size</label>
+                    <select id="sizeFilter">
+                        <option value="">Any Size</option>
+                        <option value="small">Small City</option>
+                        <option value="mid">Mid-Size City</option>
+                        <option value="large">Large Metro</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label>Military Branch</label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="army" value="Army">
+                            <label for="army">Army</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="airforce" value="Air Force">
+                            <label for="airforce">Air Force</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="navy" value="Navy">
+                            <label for="navy">Navy</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="marines" value="Marines">
+                            <label for="marines">Marines</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <button class="reset-btn" onclick="resetFilters()">Reset All Filters</button>
+        </aside>
+
+        <main class="main-content">
+            <div class="search-bar">
+                <input type="text" id="searchInput" placeholder="Search cities by name, state, or military base...">
+            </div>
+
+            <div class="results-header">
+                <div class="results-count" id="resultsCount">Showing 20 cities</div>
+                <select class="sort-select" id="sortSelect">
+                    <option value="rank">Sort by: Overall Rank</option>
+                    <option value="cost">Sort by: Cost (Low to High)</option>
+                    <option value="safety">Sort by: Safety Rating</option>
+                    <option value="name">Sort by: City Name</option>
+                </select>
+            </div>
+
+            <div class="city-grid" id="cityGrid"></div>
+        </main>
+    </div>
+
+    <div class="modal" id="cityModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+                <div id="modalHeader"></div>
+            </div>
+            <div class="modal-body" id="modalBody"></div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
